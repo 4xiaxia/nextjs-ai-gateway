@@ -212,25 +212,27 @@ export const AuthDialogs = ({
     <>
       {openLogin ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
+          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg card">
             <h2 className="mb-4 text-lg font-semibold">登录</h2>
             <div className="mb-3 flex gap-2 text-xs">
               <button
                 type="button"
-                className={`rounded px-2 py-1 ${loginTab === "password"
-                  ? "bg-zinc-900 text-white"
-                  : "bg-zinc-100"
-                  }`}
+                className={`rounded px-2 py-1 transition-all ${
+                  loginTab === "password"
+                    ? "bg-zinc-900 text-white btn-primary"
+                    : "bg-zinc-100"
+                }`}
                 onClick={() => setLoginTab("password")}
               >
                 邮箱 + 密码
               </button>
               <button
                 type="button"
-                className={`rounded px-2 py-1 ${loginTab === "code"
-                  ? "bg-zinc-900 text-white"
-                  : "bg-zinc-100"
-                  }`}
+                className={`rounded px-2 py-1 transition-all ${
+                  loginTab === "code"
+                    ? "bg-zinc-900 text-white btn-primary"
+                    : "bg-zinc-100"
+                }`}
                 onClick={() => setLoginTab("code")}
               >
                 邮箱 + 验证码
@@ -294,7 +296,7 @@ export const AuthDialogs = ({
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
-                className="self-start text-xs text-blue-600 hover:underline"
+                className="self-start text-xs text-blue-600 hover:underline transition-all"
                 onClick={() => {
                   onCloseLogin();
                   onSwitchToRegister?.();
@@ -316,6 +318,7 @@ export const AuthDialogs = ({
                   onClick={() => {
                     void handleLogin();
                   }}
+                  className="btn-primary"
                 >
                   登录
                 </Button>
@@ -327,7 +330,7 @@ export const AuthDialogs = ({
 
       {openRegister ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
+          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-lg card">
             <h2 className="mb-4 text-lg font-semibold">注册</h2>
             <div className="mb-3 space-y-2">
               <label className="block text-xs text-zinc-600">
@@ -395,7 +398,7 @@ export const AuthDialogs = ({
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
-                className="self-start text-xs text-blue-600 hover:underline"
+                className="self-start text-xs text-blue-600 hover:underline transition-all"
                 onClick={() => {
                   onCloseRegister();
                   onSwitchToLogin?.();
@@ -417,6 +420,7 @@ export const AuthDialogs = ({
                   onClick={() => {
                     void handleRegister();
                   }}
+                  className="btn-primary"
                 >
                   注册
                 </Button>

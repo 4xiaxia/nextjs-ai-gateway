@@ -119,4 +119,236 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* 防止内容撑开页面宽度 */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  /* 确保代码块和长文本正确换行 */
+  pre, code {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+  }
+}
+
+/* ============================================
+   彩色主题样式 (theme-colorful)
+   使用蓝色/紫色系，具有立体感和现代感
+   ============================================ */
+.theme-colorful {
+  /* 主色调：蓝色/紫色系 */
+  --background: oklch(0.98 0.02 250); /* 浅蓝紫色背景 */
+  --foreground: oklch(0.2 0.08 260); /* 深蓝紫色文字 */
+  
+  /* 卡片和容器 */
+  --card: oklch(1 0 0); /* 纯白卡片 */
+  --card-foreground: oklch(0.2 0.08 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.08 260);
+  
+  /* 主按钮和强调色 */
+  --primary: oklch(0.55 0.2 260); /* 鲜艳的蓝紫色 */
+  --primary-foreground: oklch(0.98 0.02 250);
+  
+  /* 次要按钮 */
+  --secondary: oklch(0.95 0.03 250); /* 浅蓝紫色 */
+  --secondary-foreground: oklch(0.3 0.1 260);
+  
+  /* 静音/禁用色 */
+  --muted: oklch(0.96 0.02 250);
+  --muted-foreground: oklch(0.5 0.05 260);
+  
+  /* 强调色 */
+  --accent: oklch(0.92 0.05 270); /* 浅紫色 */
+  --accent-foreground: oklch(0.3 0.1 260);
+  
+  /* 边框和输入框 */
+  --border: oklch(0.88 0.03 250);
+  --input: oklch(0.95 0.02 250);
+  --ring: oklch(0.55 0.2 260); /* 聚焦环使用主色 */
+  
+  /* 侧边栏 */
+  --sidebar: oklch(0.97 0.03 250); /* 浅蓝紫色侧边栏 */
+  --sidebar-foreground: oklch(0.25 0.08 260);
+  --sidebar-primary: oklch(0.55 0.2 260);
+  --sidebar-primary-foreground: oklch(0.98 0.02 250);
+  --sidebar-accent: oklch(0.93 0.04 260);
+  --sidebar-accent-foreground: oklch(0.3 0.1 260);
+  --sidebar-border: oklch(0.88 0.03 250);
+  --sidebar-ring: oklch(0.55 0.2 260);
+  
+  /* 破坏性操作（删除等） */
+  --destructive: oklch(0.6 0.22 25); /* 橙红色 */
+}
+
+/* 彩色主题下的按钮样式增强 */
+.theme-colorful .btn-primary,
+.theme-colorful button.btn-primary,
+.theme-colorful button[class*="bg-zinc-900"]:not(.theme-toggle-btn),
+.theme-colorful .bg-zinc-900:not(.theme-toggle-btn) {
+  background: linear-gradient(135deg, oklch(0.55 0.2 260), oklch(0.5 0.18 270)) !important;
+  color: white !important;
+  box-shadow: 0 4px 12px oklch(0.55 0.2 260 / 0.3),
+              0 2px 4px oklch(0.55 0.2 260 / 0.2);
+  transition: all 0.2s ease;
+  border: none !important;
+}
+
+.theme-colorful .btn-primary:hover,
+.theme-colorful button.btn-primary:hover,
+.theme-colorful button[class*="bg-zinc-900"]:not(.theme-toggle-btn):hover,
+.theme-colorful .bg-zinc-900:not(.theme-toggle-btn):hover {
+  background: linear-gradient(135deg, oklch(0.6 0.22 260), oklch(0.55 0.2 270)) !important;
+  box-shadow: 0 6px 16px oklch(0.55 0.2 260 / 0.4),
+              0 3px 6px oklch(0.55 0.2 260 / 0.3);
+  transform: translateY(-1px);
+}
+
+.theme-colorful .btn-primary:active,
+.theme-colorful button.btn-primary:active,
+.theme-colorful button[class*="bg-zinc-900"]:not(.theme-toggle-btn):active,
+.theme-colorful .bg-zinc-900:not(.theme-toggle-btn):active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px oklch(0.55 0.2 260 / 0.3);
+}
+
+/* 侧边栏样式增强 */
+.theme-colorful aside {
+  background: linear-gradient(180deg, 
+    oklch(0.97 0.03 250) 0%, 
+    oklch(0.95 0.03 250) 100%);
+  box-shadow: 2px 0 8px oklch(0.2 0.08 260 / 0.1);
+}
+
+/* 侧边栏中的选中项 */
+.theme-colorful .sidebar-item-active {
+  background: linear-gradient(135deg, oklch(0.55 0.2 260), oklch(0.5 0.18 270)) !important;
+  color: white !important;
+  box-shadow: 0 2px 8px oklch(0.55 0.2 260 / 0.3);
+}
+
+/* 输入框样式增强 */
+.theme-colorful input,
+.theme-colorful textarea {
+  background: oklch(1 0 0);
+  border: 2px solid oklch(0.88 0.03 250);
+  box-shadow: 0 2px 4px oklch(0.2 0.08 260 / 0.05);
+  transition: all 0.2s ease;
+}
+
+.theme-colorful input:focus,
+.theme-colorful textarea:focus {
+  border-color: oklch(0.55 0.2 260);
+  box-shadow: 0 0 0 3px oklch(0.55 0.2 260 / 0.1),
+              0 2px 8px oklch(0.2 0.08 260 / 0.1);
+}
+
+/* 卡片和容器样式增强 */
+.theme-colorful .card,
+.theme-colorful [class*="rounded-md"],
+.theme-colorful [class*="rounded-lg"] {
+  background: oklch(1 0 0);
+  box-shadow: 0 2px 8px oklch(0.2 0.08 260 / 0.08),
+              0 1px 2px oklch(0.2 0.08 260 / 0.04);
+  border: 1px solid oklch(0.92 0.02 250);
+}
+
+/* 消息气泡样式 - 限制最大宽度为父容器的 65% */
+.message-user,
+.message-assistant {
+  max-width: 65% !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.theme-colorful .message-user {
+  background: linear-gradient(135deg, oklch(0.55 0.2 260), oklch(0.5 0.18 270));
+  color: white;
+  box-shadow: 0 2px 8px oklch(0.55 0.2 260 / 0.25);
+}
+
+.theme-colorful .message-assistant {
+  background: linear-gradient(135deg, oklch(0.96 0.02 250), oklch(0.94 0.03 250));
+  color: oklch(0.25 0.08 260);
+  box-shadow: 0 2px 6px oklch(0.2 0.08 260 / 0.1);
+  border: 1px solid oklch(0.9 0.02 250);
+}
+
+/* 删除按钮样式 */
+.theme-colorful .btn-destructive,
+.theme-colorful button[aria-label="删除会话"] {
+  color: oklch(0.6 0.22 25);
+  transition: all 0.2s ease;
+}
+
+.theme-colorful .btn-destructive:hover,
+.theme-colorful button[aria-label="删除会话"]:hover {
+  background: oklch(0.95 0.05 25);
+  color: oklch(0.65 0.24 25);
+  transform: scale(1.1);
+}
+
+/* 链接样式 */
+.theme-colorful a,
+.theme-colorful button[class*="text-blue-600"] {
+  color: oklch(0.55 0.2 260);
+  transition: all 0.2s ease;
+}
+
+.theme-colorful a:hover,
+.theme-colorful button[class*="text-blue-600"]:hover {
+  color: oklch(0.5 0.18 270);
+  text-shadow: 0 1px 2px oklch(0.55 0.2 260 / 0.3);
+}
+
+/* 滚动条样式 */
+.theme-colorful ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.theme-colorful ::-webkit-scrollbar-track {
+  background: oklch(0.96 0.02 250);
+}
+
+.theme-colorful ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, oklch(0.6 0.15 260), oklch(0.5 0.15 270));
+  border-radius: 4px;
+}
+
+.theme-colorful ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, oklch(0.65 0.18 260), oklch(0.55 0.18 270));
+}
+
+/* 分隔线样式 */
+.theme-colorful hr,
+.theme-colorful [class*="Separator"] {
+  background: linear-gradient(90deg, 
+    transparent, 
+    oklch(0.88 0.03 250), 
+    transparent);
+  height: 1px;
+}
+
+/* 模态框/对话框样式 */
+.theme-colorful [class*="fixed"][class*="inset-0"][class*="bg-black"] {
+  background: oklch(0.2 0.08 260 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.theme-colorful [class*="shadow-lg"] {
+  box-shadow: 0 10px 40px oklch(0.2 0.08 260 / 0.15),
+              0 4px 12px oklch(0.2 0.08 260 / 0.1);
+  border: 1px solid oklch(0.92 0.02 250);
+}
+
+/* 禁用状态 */
+.theme-colorful button:disabled,
+.theme-colorful input:disabled,
+.theme-colorful textarea:disabled {
+  background: oklch(0.96 0.01 250);
+  color: oklch(0.6 0.02 260);
+  cursor: not-allowed;
+  opacity: 0.6;
 }

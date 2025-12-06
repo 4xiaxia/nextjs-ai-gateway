@@ -3,6 +3,37 @@ import axios from "axios";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 
+/**
+ * 从环境变量解析模型配置
+ */
+function getModelConfig(modelName: string) {
+  const modelsEnv = process.env.MODELS || "agent:agent:智能体:http://127.0.0.1:5000/api/agent/chat:null";
+  
+  const models = modelsEnv.split(",").map((entry) => {
+    const trimmed = entry.trim();
+    if (!trimmed) return null;
+    
+    const parts = trimmed.split(":");
+    if (parts.length < 5) return null;
+    
+    const type = parts[0];
+    const name = parts[1];
+    const label = parts[2];
+    const key = parts[parts.length - 1];
+    const url = parts.slice(3, -1).join(":");
+    
+    return {
+      value: name,
+      label: label || name,
+      type: type || "agent",
+      url: url || "",
+      key: key === "null" || !key ? null : key,
+    };
+  }).filter((model): model is NonNullable<typeof model> => model !== null);
+  
+  return models.find((m) => m.value === modelName);
+}
+
 export const POST = async (request: NextRequest) => {
   const encoder = new TextEncoder();
   const { chat_id: chatId, model, messages } = await request
@@ -39,16 +70,44 @@ export const POST = async (request: NextRequest) => {
     );
   }
 
-  // 使用 axios 访问你已有的流式后端，并把数据原样流给前端
+  // 根据模型名称获取配置
+  const modelConfig = getModelConfig(model);
+  
+  if (!modelConfig) {
+    return new Response(
+      JSON.stringify({ message: "模型配置不存在" }),
+      { status: 400 },
+    );
+  }
+
+  // 创建 AbortController 来处理客户端中断
+  const abortController = new AbortController();
+  const signal = abortController.signal;
+
+  // 监听客户端断开连接
+  request.signal.addEventListener("abort", () => {
+    abortController.abort();
+  });
+
+  // 构建请求体
+  const requestBody: Record<string, unknown> = {
+    chat_id: chatId,
+    model,
+    messages,
+  };
+  
+  // 如果配置了 key，添加到请求体中
+  if (modelConfig.key) {
+    requestBody.key = modelConfig.key;
+  }
+
+  // 使用配置的 URL 访问后端，并把数据原样流给前端
   const backendResponse = await axios.post(
-    "http://127.0.0.1:5000/api/agent/chat",
-    {
-      chat_id: chatId,
-      model,
-      messages,
-    },
+    modelConfig.url,
+    requestBody,
     {
       responseType: "stream",
+      signal: abortController.signal,
     },
   );
 
@@ -56,6 +115,15 @@ export const POST = async (request: NextRequest) => {
 
   // 用于在服务端累积完整的助手回复，方便在流结束后写入数据库
   let fullAssistantContent = "";
+  let isAborted = false;
+
+  // 监听中断信号
+  signal.addEventListener("abort", () => {
+    isAborted = true;
+    if (nodeStream && typeof (nodeStream as any).destroy === "function") {
+      (nodeStream as any).destroy();
+    }
+  });
 
   // 后端返回的数据类似：
   // {"type": "text-delta", "id": "agent-response", "delta": "阻力"} {"type": "text-delta", ...}
@@ -65,6 +133,11 @@ export const POST = async (request: NextRequest) => {
       let textBuffer = "";
 
       nodeStream.on("data", (chunk: Buffer | string) => {
+        // 如果已中断，停止处理
+        if (isAborted || signal.aborted) {
+          return;
+        }
+
         const piece =
           typeof chunk === "string" ? chunk : chunk.toString("utf8");
         textBuffer += piece;
@@ -108,29 +181,34 @@ export const POST = async (request: NextRequest) => {
       });
 
       nodeStream.on("end", () => {
-        controller.close();
+        if (!isAborted && !signal.aborted) {
+          controller.close();
 
-        // 流结束后，将完整的助手回复写入数据库，便于下次打开会话时回显
-        if (fullAssistantContent.trim().length > 0) {
-          void prisma.message.create({
-            data: {
-              chatId,
-              role: "assistant",
-              content: fullAssistantContent,
-              model: typeof model === "string" ? model : undefined,
-            },
-          });
+          // 流结束后，将完整的助手回复写入数据库，便于下次打开会话时回显
+          if (fullAssistantContent.trim().length > 0) {
+            void prisma.message.create({
+              data: {
+                chatId,
+                role: "assistant",
+                content: fullAssistantContent,
+                model: typeof model === "string" ? model : undefined,
+              },
+            });
+          }
         }
       });
 
       nodeStream.on("error", (error) => {
-        console.error("Agent stream error:", error);
-        controller.error(error);
+        if (!isAborted && !signal.aborted) {
+          console.error("Agent stream error:", error);
+          controller.error(error);
+        }
       });
     },
     cancel() {
-      if (typeof nodeStream.destroy === "function") {
-        nodeStream.destroy();
+      isAborted = true;
+      if (nodeStream && typeof (nodeStream as any).destroy === "function") {
+        (nodeStream as any).destroy();
       }
     },
   });

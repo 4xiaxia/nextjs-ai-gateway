@@ -83,6 +83,11 @@ export const POST = async (
     );
   }
 
+  // 检查是否是第一个消息
+  const existingMessagesCount = await prisma.message.count({
+    where: { chatId: id },
+  });
+
   const message = await prisma.message.create({
     data: {
       chatId: id,
@@ -92,9 +97,19 @@ export const POST = async (
     },
   });
 
+  // 如果是第一个消息且是用户消息，更新 chat 的 title
+  const updateData: { updatedAt: Date; title?: string } = {
+    updatedAt: new Date(),
+  };
+
+  if (existingMessagesCount === 0 && parsed.data.role === "user") {
+    const title = parsed.data.content.trim().slice(0, 15) || "新建对话";
+    updateData.title = title;
+  }
+
   await prisma.chat.update({
     where: { id },
-    data: { updatedAt: new Date() },
+    data: updateData,
   });
 
   return Response.json({ message });
